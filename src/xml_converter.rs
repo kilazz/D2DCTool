@@ -99,24 +99,14 @@ pub fn parse_xml(xml_content: &str) -> Result<GamebryoNode, String> {
     loop {
         match reader.read_event_into(&mut buf) {
             Ok(Event::Start(ref e)) => {
-                let name_bytes = e.name();
-                let name = reader
-                    .decoder()
-                    .decode(name_bytes.as_ref())
-                    .map_err(|e| e.to_string())?;
-                match name.as_ref() {
+                let name = e.name().into_inner();
+                match name {
                     "Node" => {
                         let mut data = 0;
                         for attr in e.attributes() {
                             let attr = attr.map_err(|e| e.to_string())?;
-                            let key = reader
-                                .decoder()
-                                .decode(attr.key.as_ref())
-                                .map_err(|e| e.to_string())?;
-                            let val = reader
-                                .decoder()
-                                .decode(attr.value.as_ref())
-                                .map_err(|e| e.to_string())?;
+                            let key = attr.key.as_ref();
+                            let val = attr.value.as_ref();
                             if key == "Name" {
                                 data = get_hash_value(&val);
                             } else if key == "Data" {
@@ -142,26 +132,16 @@ pub fn parse_xml(xml_content: &str) -> Result<GamebryoNode, String> {
                 }
             }
             Ok(Event::Empty(ref e)) => {
-                let name_bytes = e.name();
-                let name = reader
-                    .decoder()
-                    .decode(name_bytes.as_ref())
-                    .map_err(|e| e.to_string())?;
+                let name = e.name().into_inner();
                 if name == "Attr" {
                     let mut data = 0;
                     let mut value = String::new();
                     for attr in e.attributes() {
                         let attr = attr.map_err(|e| e.to_string())?;
-                        let key = reader
-                            .decoder()
-                            .decode(attr.key.as_ref())
-                            .map_err(|e| e.to_string())?;
-                        let val = reader
-                            .decoder()
-                            .decode(attr.value.as_ref())
-                            .map_err(|e| e.to_string())?;
+                        let key = attr.key.as_ref();
+                        let val = attr.value.as_ref();
                         if key == "Value" {
-                            value = val.into_owned();
+                            value = val.to_string();
                         } else if key == "Name" {
                             data = get_hash_value(&val);
                         } else if key == "Data" {
@@ -175,22 +155,14 @@ pub fn parse_xml(xml_content: &str) -> Result<GamebryoNode, String> {
                 }
             }
             Ok(Event::Text(ref e)) => {
-                let txt = reader
-                    .decoder()
-                    .decode(e.as_ref())
-                    .map_err(|e| e.to_string())?
-                    .into_owned();
+                let txt = (**e).to_owned();
                 if in_value && let Some(node) = node_stack.last_mut() {
                     node.value = Some(txt);
                 }
             }
             Ok(Event::End(ref e)) => {
-                let name_bytes = e.name();
-                let name = reader
-                    .decoder()
-                    .decode(name_bytes.as_ref())
-                    .map_err(|e| e.to_string())?;
-                match name.as_ref() {
+                let name = e.name().into_inner();
+                match name {
                     "Node" => {
                         if node_stack.len() > 1 {
                             let child = node_stack.pop().unwrap();
