@@ -108,7 +108,7 @@ pub fn parse_xml(xml_content: &str) -> Result<GamebryoNode, String> {
                             let key = attr.key.as_ref();
                             let val = attr.value.as_ref();
                             if key == "Name" {
-                                data = get_hash_value(&val);
+                                data = get_hash_value(val);
                             } else if key == "Data" {
                                 data = u32::from_str_radix(val.trim_start_matches("0x"), 16)
                                     .unwrap_or_else(|_| val.parse().unwrap_or(0));
@@ -143,7 +143,7 @@ pub fn parse_xml(xml_content: &str) -> Result<GamebryoNode, String> {
                         if key == "Value" {
                             value = val.to_string();
                         } else if key == "Name" {
-                            data = get_hash_value(&val);
+                            data = get_hash_value(val);
                         } else if key == "Data" {
                             data = u32::from_str_radix(val.trim_start_matches("0x"), 16)
                                 .unwrap_or_else(|_| val.parse().unwrap_or(0));
